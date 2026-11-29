@@ -1,0 +1,8 @@
+# Para deploys con la CLI de Vercel: no subir builds locales, SDK ni secretos.
+build/
+.dart_tool/
+.flutter/
+.env
+.env.*
+android/
+ios/

@@ -1,0 +1,4 @@
+# Nunca subir secretos ni dependencias locales a Vercel
+.env
+.env.*
+node_modules

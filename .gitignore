@@ -1,0 +1,12 @@
+# Raíz del repositorio: solo SO y editores.
+# Cada proyecto tiene su propio .gitignore (backend/ y frontend/).
+
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Configuración personal de editores y asistentes (no es parte del proyecto)
+.vscode/
+.idea/
+*.iml
+.claude/

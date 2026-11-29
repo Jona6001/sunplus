@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <!-- Reemplazado por `--base-href` al compilar (déjalo así para servir en "/"). -->
+  <base href="$FLUTTER_BASE_HREF">
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="SunPlus: descubre películas, ve tráileres y lleva tu historial.">
+  <meta name="theme-color" content="#0D0D12">
+
+  <!-- iOS -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="SunPlus">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+
+  <link rel="icon" type="image/png" href="favicon.png"/>
+  <title>SunPlus</title>
+  <link rel="manifest" href="manifest.json">
+
+  <style>
+    /* Fondo oscuro mientras Flutter carga (evita el destello blanco). */
+    html, body { margin: 0; height: 100%; background: #0D0D12; }
+    #loading { position: fixed; inset: 0; display: grid; place-items: center;
+      color: #A09DA8; font: 600 15px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    #loading b { color: #F4F1EA; font-size: 28px; letter-spacing: -0.5px; }
+    #loading b span { color: #FFB020; }
+  </style>
+</head>
+<body>
+  <div id="loading"><div><b>Sun<span>Plus</span></b><br>Cargando…</div></div>
+  <script src="flutter_bootstrap.js" async></script>
+  <script>
+    // Quita el aviso de carga cuando Flutter pinta el primer frame.
+    window.addEventListener('flutter-first-frame', () => document.getElementById('loading')?.remove());
+  </script>
+</body>
+</html>
