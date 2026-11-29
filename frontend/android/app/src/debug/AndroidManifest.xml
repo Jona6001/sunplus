@@ -5,6 +5,6 @@
     -->
     <uses-permission android:name="android.permission.INTERNET"/>
     <!-- Solo en debug: permite http://10.0.2.2:3000 (backend local).
-         En release la app usa https://<proyecto>.vercel.app -->
+         En release la app usa el backend de Railway: https://<servicio>.up.railway.app/api -->
     <application android:usesCleartextTraffic="true" />
 </manifest>
