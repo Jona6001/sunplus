@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:sunplus/core/supabase/supabase_setup.dart';
 import 'package:sunplus/core/theme/app_theme.dart';
 
 /// Estructura común de login y registro: logo, título y formulario.
@@ -36,8 +37,10 @@ class AuthLayout extends StatelessWidget {
                     textAlign: TextAlign.center,
                     style: text.bodyMedium?.copyWith(color: AppColors.textMuted),
                   ),
-                  const SizedBox(height: 16),
-                  const _PendingBanner(),
+                  if (!SupabaseSetup.isReady) ...[
+                    const SizedBox(height: 16),
+                    const _PendingBanner(),
+                  ],
                   const SizedBox(height: 24),
                   ...children,
                 ],
@@ -50,7 +53,7 @@ class AuthLayout extends StatelessWidget {
   }
 }
 
-/// Aviso visible mientras el login no está conectado a Supabase.
+/// Aviso cuando la app se compiló sin las llaves de Supabase.
 class _PendingBanner extends StatelessWidget {
   const _PendingBanner();
 

@@ -7,7 +7,10 @@ import 'package:sunplus/features/auth/presentation/validators.dart';
 import 'package:sunplus/features/auth/presentation/widgets/auth_layout.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
-  const LoginScreen({super.key});
+  const LoginScreen({super.key, this.reason});
+
+  /// Por qué se pide iniciar sesión (ej. "Inicia sesión para comprar boletos").
+  final String? reason;
 
   @override
   ConsumerState<LoginScreen> createState() => _LoginScreenState();
@@ -61,11 +64,18 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     }
   }
 
+  /// El registro se apila sobre el login: si termina con sesión, el login
+  /// también se cierra y quien lo abrió (ej. una compra) puede continuar.
+  Future<void> _openRegister() async {
+    await context.push('/register?from=login');
+    if (mounted && ref.read(authRepositoryProvider).currentUser != null) context.pop();
+  }
+
   @override
   Widget build(BuildContext context) {
     return AuthLayout(
       title: 'Inicia sesión',
-      subtitle: 'Sincroniza tu historial en todos tus dispositivos',
+      subtitle: widget.reason ?? 'Sincroniza tu historial, reseñas y boletos en todos tus dispositivos',
       children: [
         Form(
           key: _formKey,
@@ -115,7 +125,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           children: [
             const Text('¿No tienes cuenta?'),
             TextButton(
-              onPressed: () => context.pushReplacement('/register'),
+              onPressed: _openRegister,
               child: const Text('Crear cuenta'),
             ),
           ],

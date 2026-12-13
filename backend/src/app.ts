@@ -32,6 +32,7 @@ app.get("/api", (_req, res) => {
       "GET /api/movies/search?query=texto&page=1",
       "GET /api/movies/discover?genre=28&page=1",
       "GET /api/movies/:id",
+      "GET /api/movies/:id/reviews?page=1",
       "GET /api/genres",
       "GET /api/streams",
       "GET /api/streams/:movieId",

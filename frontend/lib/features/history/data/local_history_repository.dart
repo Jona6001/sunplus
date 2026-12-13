@@ -5,7 +5,7 @@ import 'package:sunplus/features/history/domain/history_entry.dart';
 import 'package:sunplus/features/history/domain/history_repository.dart';
 
 /// Historial guardado en el dispositivo (JSON en SharedPreferences).
-/// Temporal hasta conectar Supabase.
+/// Se usa como invitado; al iniciar sesión se sube a Supabase.
 class LocalHistoryRepository implements HistoryRepository {
   LocalHistoryRepository(this._prefs);
 
@@ -23,6 +23,12 @@ class LocalHistoryRepository implements HistoryRepository {
       ..removeWhere((e) => e.id == entry.id)
       ..add(entry);
     await _write(entries);
+  }
+
+  @override
+  Future<void> upsertAll(List<HistoryEntry> entries) async {
+    final ids = entries.map((e) => e.id).toSet();
+    await _write(_read()..removeWhere((e) => ids.contains(e.id))..addAll(entries));
   }
 
   @override

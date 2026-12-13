@@ -1,0 +1,114 @@
+# Compila la APK de Android en la nube (no hace falta Android Studio).
+#
+# Antes de usarlo, en GitHub: Settings → Secrets and variables → Actions →
+# pestaña "Variables" → New repository variable:
+#   API_BASE_URL       https://<tu-servicio>.up.railway.app/api
+#   SUPABASE_URL       https://<ref>.supabase.co
+#   SUPABASE_ANON_KEY  sb_publishable_...   (la llave PUBLICABLE, nunca la secreta)
+#
+# Cómo obtener la APK:
+#   - Cada push a main que cambie frontend/ → pestaña Actions → la ejecución →
+#     "Artifacts" → sunplus-apk (viene en .zip).
+#   - Para descargarla directo en el celular, crea un tag:
+#       git tag v1.1.0 && git push origin v1.1.0
+#     y se publica un Release con sunplus.apk.
+#   - También se puede lanzar a mano: Actions → "APK de Android" → Run workflow.
+
+name: APK de Android
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'frontend/**'
+      - '.github/workflows/android-apk.yml'
+    tags: ['v*']
+
+permissions:
+  contents: write # para crear el Release con la APK
+
+concurrency:
+  group: apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Compilar APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: frontend
+    env:
+      API_BASE_URL: ${{ vars.API_BASE_URL }}
+      SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+      SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Revisar variables del repositorio
+        run: |
+          missing=0
+          for name in API_BASE_URL SUPABASE_URL SUPABASE_ANON_KEY; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Falta la variable $name (Settings → Secrets and variables → Actions → Variables)."
+              missing=1
+            fi
+          done
+          case "$API_BASE_URL" in
+            *localhost*|*127.0.0.1*|*10.0.2.2*)
+              echo "::error::API_BASE_URL apunta a tu PC. Usa la URL de Railway (https://…up.railway.app/api)."
+              missing=1 ;;
+          esac
+          case "$SUPABASE_ANON_KEY" in
+            sb_secret_*)
+              echo "::error::SUPABASE_ANON_KEY es la llave SECRETA. Usa la publicable (sb_publishable_…)."
+              missing=1 ;;
+          esac
+          exit $missing
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.0'
+          channel: stable
+          cache: true
+
+      - name: Dependencias
+        run: flutter pub get
+
+      - name: Tests
+        run: flutter test
+
+      - name: Compilar APK (release)
+        run: |
+          flutter build apk --release \
+            --dart-define=API_BASE_URL="$API_BASE_URL" \
+            --dart-define=SUPABASE_URL="$SUPABASE_URL" \
+            --dart-define=SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY"
+          cp build/app/outputs/flutter-apk/app-release.apk build/sunplus.apk
+          ls -lh build/sunplus.apk
+
+      - name: Subir APK (artifact)
+        uses: actions/upload-artifact@v4
+        with:
+          name: sunplus-apk
+          path: frontend/build/sunplus.apk
+          retention-days: 30
+
+      - name: Publicar Release (solo con tags v*)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: frontend/build/sunplus.apk
+          generate_release_notes: true
+          body: |
+            **Instalar en Android:** abre este Release desde el celular, descarga `sunplus.apk` y ábrelo.
+            Si Android lo pide, permite "Instalar apps desconocidas" para tu navegador.
+            Si ya tenías otra versión instalada, desinstálala primero (tus datos están en Supabase, no se pierden).

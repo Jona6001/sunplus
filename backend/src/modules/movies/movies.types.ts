@@ -45,6 +45,20 @@ export interface TmdbCast {
   order: number;
 }
 
+export interface TmdbReview {
+  id: string;
+  author: string;
+  author_details?: {
+    name?: string;
+    username?: string;
+    avatar_path?: string | null;
+    rating?: number | null;
+  };
+  content: string;
+  created_at: string;
+  url: string;
+}
+
 export interface TmdbMovieDetail extends TmdbMovie {
   genres: TmdbGenre[];
   runtime: number | null;
@@ -95,6 +109,22 @@ export interface Trailer {
   site: "YouTube";
   language: string;
   url: string;
+}
+
+/** Reseña pública de TMDB. `rating` va de 0 a 10 o es null si no calificó. */
+export interface Review {
+  id: string;
+  author: string;
+  avatarUrl: string | null;
+  rating: number | null;
+  content: string;
+  createdAt: string;
+  url: string;
+}
+
+/** Reseñas paginadas + idioma en que vinieron (es-MX o, si no hay, en-US). */
+export interface ReviewsPage extends Paged<Review> {
+  language: string;
 }
 
 export interface MovieDetail extends MovieSummary {

@@ -1,12 +1,14 @@
 # SunPlus
 
-App de películas en **Flutter** (Android, iOS y **navegador**) con un backend en **Node + Express (TypeScript)**.
-Los datos vienen de [TMDB](https://www.themoviedb.org/). El backend guarda el token de TMDB para que nunca quede dentro de la app.
+App de películas en **Flutter** (Android, iOS y **navegador**) con un backend en **Node + Express (TypeScript)** y base de datos en **Supabase**.
+Los datos de películas vienen de [TMDB](https://www.themoviedb.org/). El backend guarda el token de TMDB para que nunca quede dentro de la app.
 
 ```
 sunplus/
 ├── backend/    API (proxy de TMDB + catálogo de streams) → Railway
-└── frontend/   App Flutter (web + Android / iOS)        → Vercel (web)
+├── frontend/   App Flutter (web + Android / iOS)        → Vercel (web) · APK con GitHub Actions
+├── supabase/   schema.sql: tablas, RLS y funciones       → se pega en el SQL Editor de Supabase
+└── .github/    workflow que compila la APK
 ```
 
 ## Funciones
@@ -18,8 +20,14 @@ sunplus/
 | Detalle: sinopsis, reparto, similares, calificación | ✅ |
 | **Tráileres** (YouTube) para cualquier película | ✅ |
 | **Películas completas** con reproductor propio (catálogo legal) | ✅ |
-| **Historial** con progreso y "Continuar viendo" | ✅ local (en el dispositivo) |
-| **Login / registro** | 🟡 pantallas listas, sin conectar (falta Supabase) |
+| **Historial** con progreso y "Continuar viendo" | ✅ en Supabase con sesión · en el dispositivo como invitado |
+| **Login / registro** (correo y contraseña) | ✅ Supabase Auth |
+| **Cartelera**: funciones por día, formato (2D/3D/IMAX) e idioma | ✅ |
+| **Selección de asientos** en el mapa de la sala | ✅ asientos vendidos guardados en Supabase |
+| **Dulcería** con carrito (combos, palomitas, bebidas, dulces) | ✅ |
+| **Compra** con boleto digital y código QR | ✅ pago **simulado** |
+| **Reseñas**: estrellas + comentario de usuarios, y reseñas de TMDB | ✅ |
+| **Score del espectador** con niveles según lo que has visto | ✅ |
 
 ### ¿Qué películas se pueden ver completas?
 
@@ -58,6 +66,7 @@ api/index.ts + vercel.json   (alternativa) backend como función serverless en V
 | `/api/movies/search?query=&page=` | Búsqueda |
 | `/api/movies/discover?genre=&page=` | Por género |
 | `/api/movies/:id` | Detalle + reparto + tráiler + similares + `stream` |
+| `/api/movies/:id/reviews?page=` | Reseñas públicas de TMDB |
 | `/api/genres` | Géneros |
 | `/api/streams` · `/api/streams/:movieId` | Catálogo de películas completas |
 
@@ -71,9 +80,11 @@ core/        config (Env), red (Dio + ApiException), router (go_router),
 features/
 ├── movies/   domain (entidades + contrato) · data (HTTP) · presentation
 ├── player/   tráiler (youtube_player) y película (video_player + controles propios)
-├── history/  domain · data (LocalHistoryRepository) · presentation
-├── auth/     domain · data (PendingAuthRepository) · presentation (login/registro)
-└── profile/
+├── history/  domain · data (Local / SupabaseHistoryRepository) · presentation
+├── auth/     domain · data (SupabaseAuthRepository; Pending sin llaves) · presentation
+├── cinema/   cartelera, funciones, asientos, dulcería, carrito, compra y boletos
+├── reviews/  reseñas de usuarios (Supabase) y de TMDB
+└── profile/  perfil y score del espectador
 web/         index.html, íconos y manifest de la versión web
 scripts/     vercel_install.sh / vercel_build.sh (instalan Flutter y compilan en Vercel)
 ```
@@ -134,14 +145,14 @@ Los `.env` **no se suben a git**. Si clonas el repo, créalos con estas claves:
 | `TMDB_LANGUAGE` | `es-MX` | Idioma de títulos y sinopsis |
 | `TMDB_REGION` | `MX` | Región para estrenos |
 | `CORS_ORIGINS` | `*` | O lista separada por comas |
-| `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` | `https://<ref>.supabase.co` / `sb_secret_…` | Pendiente. La llave **secreta** va solo en el backend |
+| `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` | `https://<ref>.supabase.co` / `sb_secret_…` | Opcional, hoy no se usa. La llave **secreta** nunca va en la app |
 
 **`frontend/.env`**: se compila dentro de la app, así que **solo valores públicos**.
 
 | Variable | Valor |
 |---|---|
 | `API_BASE_URL` | `http://localhost:3000/api` (local) o `https://<servicio>.up.railway.app/api` |
-| `SUPABASE_URL` / `SUPABASE_ANON_KEY` | `https://<ref>.supabase.co` / llave **publicable** `sb_publishable_…` (pendiente) |
+| `SUPABASE_URL` / `SUPABASE_ANON_KEY` | `https://<ref>.supabase.co` / llave **publicable** `sb_publishable_…` |
 
 En Vercel no existe ese `.env`: las mismas claves se configuran como **Environment Variables** del proyecto.
 
@@ -174,7 +185,7 @@ Los dos servicios se conectan al repo de GitHub y se vuelven a desplegar solos c
 
 1. [vercel.com](https://vercel.com) → **Add New → Project** → importa `sunplus` desde GitHub.
 2. **Root Directory = `frontend`**. El *Framework Preset* puede quedarse en "Other": [`frontend/vercel.json`](frontend/vercel.json) ya define install, build y salida (`build/web`).
-3. **Environment Variables:** `API_BASE_URL` = `https://<tu-servicio>.up.railway.app/api` (termina en `/api`).
+3. **Environment Variables:** `API_BASE_URL` = `https://<tu-servicio>.up.railway.app/api` (termina en `/api`), `SUPABASE_URL` y `SUPABASE_ANON_KEY` (llave publicable).
 4. **Deploy.** El primer build tarda unos minutos porque [`scripts/vercel_install.sh`](frontend/scripts/vercel_install.sh) descarga Flutter 3.50.0. Para otra versión, define `FLUTTER_VERSION` en las variables.
    Si cambias `API_BASE_URL`, vuelve a desplegar: el valor se compila dentro de la app.
 
@@ -193,23 +204,36 @@ npx vercel deploy build/web --prod
 
 ---
 
-## Supabase (login e historial en la nube): pendiente
+## Supabase (login, historial, reseñas y compras)
 
-La base de datos se crea **en Supabase**, no en este repo: el esquema (tablas, RLS y triggers) se ejecuta en su *SQL Editor*.
+La base de datos vive **en Supabase**. Para crearla:
 
-| Tabla | Para qué |
+1. Supabase → **SQL Editor** → New query → pega todo [`supabase/schema.sql`](supabase/schema.sql) → **Run** (se puede repetir sin problema).
+2. **Authentication → Sign In / Providers → Email**: desactiva **Confirm email** para la demo (si no, cada cuenta nueva debe confirmar su correo antes de entrar).
+3. **Authentication → URL Configuration → Site URL**: tu dominio de Vercel.
+
+| Tabla / función | Para qué |
 |---|---|
 | `profiles` | Nombre del usuario. Se crea sola al registrarse (trigger sobre `auth.users`) |
 | `watch_history` | Historial por usuario. Clave `(user_id, movie_id, kind)`, igual que `HistoryEntry.id` |
-| `stream_catalog` | (opcional) catálogo de películas completas, lectura pública |
+| `reviews` | Reseñas (1–5 estrellas + comentario). Lectura pública, edición solo del autor |
+| `orders` | Compras de boletos y/o dulcería (pago simulado) |
+| `seat_reservations` | Asientos vendidos por función; su clave primaria impide vender dos veces el mismo asiento |
+| `taken_seats()` / `place_order()` | RPC: asientos ocupados y compra atómica (falla con `SEATS_TAKEN` si alguien ganó el asiento) |
 
-Para conectar la app, cambia **una línea por provider**:
+Todas las tablas tienen **RLS**: la app usa solo la llave publicable y cada usuario ve únicamente lo suyo.
+Las **funciones de cine** no están en la base de datos: la app las genera de forma determinista por película y día (mismos horarios en todos los dispositivos) para el cine ficticio *SunPlus Cinema*.
 
-1. `cd frontend && flutter pub add supabase_flutter` y llena `SUPABASE_URL` / `SUPABASE_ANON_KEY` en `frontend/.env` y en Vercel.
-2. En `main.dart`: `await Supabase.initialize(url: Env.supabaseUrl, anonKey: Env.supabaseAnonKey);`
-3. Crea `SupabaseAuthRepository implements AuthRepository` (registro con `data: {'display_name': name}`) y úsalo en `authRepositoryProvider` ([auth_providers.dart](frontend/lib/features/auth/presentation/auth_providers.dart)).
-4. Crea `SupabaseHistoryRepository implements HistoryRepository` sobre `watch_history`. Mapea los campos camelCase de `HistoryEntry.toJson()` a snake_case (`movieId` → `movie_id`, etc.) y úsalo en `historyRepositoryProvider` ([history_controller.dart](frontend/lib/features/history/presentation/history_controller.dart)).
-5. (Opcional) El backend lee `stream_catalog` con `SUPABASE_SERVICE_ROLE_KEY` (llave secreta) en lugar de `streams.catalog.ts`.
+Sin `SUPABASE_URL`/`SUPABASE_ANON_KEY` la app sigue funcionando como invitado (historial local; login, compras y reseñas propias deshabilitados).
+
+## APK de Android (GitHub Actions)
+
+No hace falta Android Studio: [`.github/workflows/android-apk.yml`](.github/workflows/android-apk.yml) compila la APK en la nube.
+
+1. GitHub → **Settings → Secrets and variables → Actions → Variables** → crea `API_BASE_URL` (Railway, termina en `/api`), `SUPABASE_URL` y `SUPABASE_ANON_KEY` (publicable).
+2. Haz push a `main` (o Actions → *APK de Android* → **Run workflow**). Al terminar, la APK está en la ejecución → **Artifacts → sunplus-apk**.
+3. Para descargarla directo en el celular crea un tag: `git tag v1.1.0 && git push origin v1.1.0` → se publica un **Release** con `sunplus.apk`.
+4. En el celular: abre el Release, descarga `sunplus.apk`, permite "Instalar apps desconocidas" e instálala. Para actualizar, desinstala la versión anterior primero (la firma cambia en cada compilación; tus datos están en Supabase).
 
 ---
 

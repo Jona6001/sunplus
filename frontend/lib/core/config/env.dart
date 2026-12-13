@@ -22,7 +22,8 @@ abstract final class Env {
     isAndroidEmulatorLike: !kIsWeb && defaultTargetPlatform == TargetPlatform.android,
   );
 
-  // Supabase (pendiente): se usarán al conectar login e historial en la nube.
+  /// Supabase: login, historial en la nube, reseñas y compras.
+  /// `SUPABASE_ANON_KEY` es la llave **publicable** (`sb_publishable_…`).
   static const String supabaseUrl = String.fromEnvironment('SUPABASE_URL');
   static const String supabaseAnonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
 

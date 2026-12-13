@@ -4,10 +4,13 @@ import type {
   CastMember,
   MovieSummary,
   Paged,
+  Review,
+  ReviewsPage,
   TmdbCast,
   TmdbMovie,
   TmdbMovieDetail,
   TmdbPaged,
+  TmdbReview,
   TmdbVideo,
   Trailer,
 } from "./movies.types";
@@ -78,5 +81,46 @@ export function pickTrailer(videos: TmdbVideo[] = [], preferredLanguage: string)
     site: "YouTube",
     language: best.iso_639_1,
     url: `https://www.youtube.com/watch?v=${best.key}`,
+  };
+}
+
+/** Las reseñas de TMDB traen markdown y algo de HTML: se deja solo el texto. */
+export function cleanReviewText(content: string): string {
+  return content
+    .replace(/\r\n/g, "\n")
+    .replace(/<[^>]+>/g, "")
+    .replace(/\*\*|__/g, "")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
+/** Los avatares viejos de TMDB vienen como "/https://..." (Gravatar). */
+function reviewAvatar(path: string | null | undefined): string | null {
+  if (!path) return null;
+  if (path.startsWith("/http")) return path.slice(1);
+  return imageUrl(path, "w185");
+}
+
+export function toReview(review: TmdbReview): Review {
+  const details = review.author_details ?? {};
+  const rating = typeof details.rating === "number" ? details.rating : null;
+  return {
+    id: review.id,
+    author: details.name || review.author || details.username || "Usuario de TMDB",
+    avatarUrl: reviewAvatar(details.avatar_path),
+    rating,
+    content: cleanReviewText(review.content ?? ""),
+    createdAt: review.created_at,
+    url: review.url,
+  };
+}
+
+export function toReviewsPage(data: TmdbPaged<TmdbReview>, language: string): ReviewsPage {
+  return {
+    page: data.page,
+    totalPages: Math.min(data.total_pages, TMDB_MAX_PAGE),
+    totalResults: data.total_results,
+    results: data.results.map(toReview).filter((r) => r.content.length > 0),
+    language,
   };
 }

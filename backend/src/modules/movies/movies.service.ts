@@ -1,8 +1,17 @@
 import { env } from "../../config/env";
 import { tmdbGet } from "../../lib/tmdbClient";
 import { findStream } from "../streams/streams.service";
-import { pickTrailer, toCast, toMovieSummary, toPaged, toSimilar } from "./movies.mapper";
-import type { MovieDetail, MovieSummary, Paged, TmdbMovie, TmdbMovieDetail, TmdbPaged } from "./movies.types";
+import { pickTrailer, toCast, toMovieSummary, toPaged, toReviewsPage, toSimilar } from "./movies.mapper";
+import type {
+  MovieDetail,
+  MovieSummary,
+  Paged,
+  ReviewsPage,
+  TmdbMovie,
+  TmdbMovieDetail,
+  TmdbPaged,
+  TmdbReview,
+} from "./movies.types";
 
 /** Listas fijas de TMDB expuestas como /api/movies/<kind>. */
 export const MOVIE_LISTS = {
@@ -58,4 +67,18 @@ export async function getMovieDetail(id: number): Promise<MovieDetail> {
     similar: toSimilar(movie.similar),
     stream: findStream(movie.id),
   };
+}
+
+/**
+ * Reseñas públicas de TMDB. Casi todas están en inglés: primero se piden en
+ * el idioma configurado y, si no hay ninguna, en inglés.
+ */
+export async function getMovieReviews(id: number, page: number): Promise<ReviewsPage> {
+  const path = `/movie/${id}/reviews`;
+  const preferred = env.tmdb.language;
+  const local = await tmdbGet<TmdbPaged<TmdbReview>>(path, { page, language: preferred });
+  if (local.total_results > 0 || preferred.startsWith("en")) return toReviewsPage(local, preferred);
+
+  const english = await tmdbGet<TmdbPaged<TmdbReview>>(path, { page, language: "en-US" });
+  return toReviewsPage(english, "en-US");
 }

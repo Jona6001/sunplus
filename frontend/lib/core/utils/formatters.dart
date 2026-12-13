@@ -22,6 +22,31 @@ String formatDuration(Duration duration) {
 /// "26 de noviembre de 2026". Requiere `initializeDateFormatting('es')` (en main).
 String formatLongDate(DateTime date) => DateFormat("d 'de' MMMM 'de' y", 'es').format(date);
 
+final _money = NumberFormat.currency(locale: 'es_MX', symbol: r'$', decimalDigits: 0);
+
+/// 1234 → "$1,234" (pesos, sin centavos).
+String formatMoney(int pesos) => _money.format(pesos);
+
+/// "7:10 p. m."
+String formatTime(DateTime time) => DateFormat('h:mm a', 'es').format(time.toLocal());
+
+/// "Hoy", "Mañana" o "sáb 19 dic".
+String formatDayLabel(DateTime day, {DateTime? now}) {
+  final today = _dateOnly(now ?? DateTime.now());
+  final diff = _dateOnly(day.toLocal()).difference(today).inDays;
+  if (diff == 0) return 'Hoy';
+  if (diff == 1) return 'Mañana';
+  return DateFormat('EEE d MMM', 'es').format(day.toLocal()).replaceAll('.', '');
+}
+
+/// "sábado 19 de diciembre · 7:10 p. m."
+String formatShowDateTime(DateTime dateTime) {
+  final local = dateTime.toLocal();
+  return "${DateFormat("EEEE d 'de' MMMM", 'es').format(local)} · ${formatTime(local)}";
+}
+
+DateTime _dateOnly(DateTime d) => DateTime(d.year, d.month, d.day);
+
 /// Fecha relativa para el historial: "hace 5 min", "ayer", "hace 3 días"...
 String timeAgo(DateTime date, {DateTime? now}) {
   final reference = now ?? DateTime.now();

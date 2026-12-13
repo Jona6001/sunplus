@@ -3,15 +3,16 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sunplus/core/theme/app_theme.dart';
 import 'package:sunplus/features/auth/presentation/auth_providers.dart';
+import 'package:sunplus/features/profile/presentation/score_card.dart';
 
-const _appVersion = '1.0.0';
+const _appVersion = '1.1.0';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final user = ref.watch(authStateProvider).value;
+    final user = ref.watch(currentUserProvider);
     final text = Theme.of(context).textTheme;
     final muted = text.bodySmall?.copyWith(color: AppColors.textMuted);
 
@@ -33,11 +34,11 @@ class ProfileScreen extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      user?.displayName ?? user?.email ?? 'Invitado',
+                      user?.shortName ?? 'Invitado',
                       style: text.titleLarge?.copyWith(fontWeight: FontWeight.w700),
                     ),
                     Text(
-                      user == null ? 'Inicia sesión para sincronizar tu historial' : user.email,
+                      user == null ? 'Inicia sesión para guardar tu historial, boletos y reseñas' : user.email,
                       style: muted,
                     ),
                   ],
@@ -45,7 +46,9 @@ class ProfileScreen extends ConsumerWidget {
               ),
             ],
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 20),
+          const ScoreCard(),
+          const SizedBox(height: 20),
           if (user == null) ...[
             FilledButton.icon(
               onPressed: () => context.push('/login'),
@@ -64,6 +67,20 @@ class ProfileScreen extends ConsumerWidget {
           const Divider(),
           ListTile(
             contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.confirmation_number_outlined),
+            title: const Text('Mis boletos'),
+            trailing: const Icon(Icons.chevron_right_rounded),
+            onTap: () => context.push('/tickets'),
+          ),
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.rate_review_outlined),
+            title: const Text('Mis reseñas'),
+            trailing: const Icon(Icons.chevron_right_rounded),
+            onTap: () => context.push('/reviews/mine'),
+          ),
+          ListTile(
+            contentPadding: EdgeInsets.zero,
             leading: const Icon(Icons.history_rounded),
             title: const Text('Historial'),
             trailing: const Icon(Icons.chevron_right_rounded),
@@ -80,7 +97,10 @@ class ProfileScreen extends ConsumerWidget {
               applicationVersion: _appVersion,
               applicationIcon: const Icon(Icons.wb_sunny_rounded, color: AppColors.accent, size: 40),
               children: const [
-                Text('App para descubrir películas, ver tráileres y llevar tu historial.'),
+                Text(
+                  'App para descubrir películas, ver tráileres, comprar boletos (pago simulado) '
+                  'y llevar tu historial.',
+                ),
               ],
             ),
           ),

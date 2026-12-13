@@ -56,8 +56,15 @@ class ApiException implements Exception {
   String toString() => message;
 }
 
+/// Error cuyo [message] ya está escrito para el usuario (login, base de
+/// datos, compras...). [describeError] lo muestra tal cual.
+abstract interface class UserFacingError {
+  String get message;
+}
+
 /// Mensaje legible para cualquier error que llegue a la UI.
 String describeError(Object error) {
   if (error is ApiException) return error.message;
+  if (error is UserFacingError) return error.message;
   return 'Algo salió mal. Intenta de nuevo.';
 }

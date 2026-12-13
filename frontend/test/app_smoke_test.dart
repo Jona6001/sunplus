@@ -10,6 +10,7 @@ import 'package:sunplus/features/movies/domain/entities/movie_detail.dart';
 import 'package:sunplus/features/movies/domain/movie_query.dart';
 import 'package:sunplus/features/movies/domain/movies_repository.dart';
 import 'package:sunplus/features/movies/presentation/providers/movies_providers.dart';
+import 'package:sunplus/features/reviews/domain/review.dart';
 
 /// Repositorio falso: la app se prueba sin red ni backend.
 class FakeMoviesRepository implements MoviesRepository {
@@ -30,6 +31,23 @@ class FakeMoviesRepository implements MoviesRepository {
 
   @override
   Future<List<Movie>> getStreamableMovies() async => const [Movie(id: 10378, title: 'Big Buck Bunny')];
+
+  @override
+  Future<ReviewPage> getReviews(int movieId, {int page = 1}) async => ReviewPage(
+    reviews: [
+      Review(
+        id: 'r1',
+        source: ReviewSource.tmdb,
+        movieId: movieId,
+        authorName: 'Crítica de prueba',
+        content: 'Muy buena película.',
+        createdAt: DateTime(2026, 11, 1),
+        rating: 4,
+      ),
+    ],
+    totalResults: 1,
+    language: 'en-US',
+  );
 }
 
 Future<void> pumpApp(WidgetTester tester) async {
@@ -75,6 +93,64 @@ void main() {
 
     expect(find.text('Sinopsis'), findsOneWidget);
     expect(find.text('No hay tráiler disponible para esta película.'), findsOneWidget);
+    // Está "En cines" (el repositorio falso la devuelve en esa lista).
+    expect(find.text('Comprar boletos'), findsOneWidget);
+
+    await tester.scrollUntilVisible(find.text('Crítica de prueba'), 300);
+    expect(find.text('Reseñas'), findsOneWidget);
+    expect(find.text('De la comunidad de TMDB (en inglés)'), findsOneWidget);
+    expect(find.text('Escribir reseña'), findsOneWidget);
+  });
+
+  testWidgets('cartelera → funciones de una película', (tester) async {
+    await pumpApp(tester);
+
+    await tester.tap(find.text('Cartelera'));
+    await tester.pumpAndSettle();
+    expect(find.text('Dulcería'), findsOneWidget);
+    expect(find.text('Elige una película para ver horarios'), findsOneWidget);
+
+    await tester.tap(find.text('Película Uno').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Funciones'), findsOneWidget);
+    expect(find.text('Hoy'), findsOneWidget);
+    expect(find.text('Mañana'), findsOneWidget);
+  });
+
+  testWidgets('dulcería: agregar productos actualiza el carrito', (tester) async {
+    await pumpApp(tester);
+
+    await tester.tap(find.text('Cartelera'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Dulcería'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Combo Sol'), findsOneWidget);
+    expect(find.text('Tu dulcería está vacía'), findsOneWidget);
+
+    await tester.tap(find.text('Agregar').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Uno más'));
+    await tester.pumpAndSettle();
+
+    expect(find.text(r'2 productos · $398'), findsOneWidget);
+
+    await tester.tap(find.text('Ver carrito'));
+    await tester.pumpAndSettle();
+    expect(find.text('Tu compra'), findsOneWidget);
+    expect(find.text(r'Total $398'), findsOneWidget);
+    expect(find.textContaining('Pago simulado'), findsWidgets);
+  });
+
+  testWidgets('el perfil muestra el score del espectador', (tester) async {
+    await pumpApp(tester);
+
+    await tester.tap(find.text('Perfil'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Tu score de espectador'), findsOneWidget);
+    expect(find.text('Espectador'), findsOneWidget);
+    expect(find.text('Mis boletos'), findsOneWidget);
   });
 
   testWidgets('login valida el formulario y avisa que Supabase está pendiente', (tester) async {

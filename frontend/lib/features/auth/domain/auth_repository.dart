@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:sunplus/core/network/api_exception.dart';
 
 @immutable
 class AppUser {
@@ -7,11 +8,26 @@ class AppUser {
   final String id;
   final String email;
   final String? displayName;
+
+  /// Nombre para mostrar: el del registro o lo que va antes de la @.
+  String get shortName {
+    final name = displayName?.trim() ?? '';
+    if (name.isNotEmpty) return name;
+    return email.split('@').first;
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is AppUser && other.id == id && other.email == email && other.displayName == displayName;
+
+  @override
+  int get hashCode => Object.hash(id, email, displayName);
 }
 
 /// Error de autenticación con mensaje para mostrar al usuario.
-class AuthException implements Exception {
+class AuthException implements Exception, UserFacingError {
   const AuthException(this.message);
+  @override
   final String message;
 
   @override
@@ -26,8 +42,8 @@ class AuthNotConfiguredException extends AuthException {
 
 /// Contrato de autenticación.
 ///
-/// Hoy: [PendingAuthRepository]. Con Supabase: `SupabaseAuthRepository`
-/// usando `supabase.auth` y cambiar `authRepositoryProvider`.
+/// Con Supabase configurado: `SupabaseAuthRepository`. Sin llaves (tests,
+/// builds sin variables): `PendingAuthRepository`, que solo permite invitado.
 abstract interface class AuthRepository {
   AppUser? get currentUser;
 

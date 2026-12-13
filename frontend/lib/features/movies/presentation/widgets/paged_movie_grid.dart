@@ -2,16 +2,30 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sunplus/core/widgets/movie_poster_card.dart';
 import 'package:sunplus/core/widgets/state_views.dart';
+import 'package:sunplus/features/movies/domain/entities/movie.dart';
 import 'package:sunplus/features/movies/domain/movie_query.dart';
 import 'package:sunplus/features/movies/presentation/providers/paged_movies_controller.dart';
 
 /// Grilla de pósters con scroll infinito para cualquier [MovieQuery].
 class PagedMovieGrid extends ConsumerWidget {
-  const PagedMovieGrid({super.key, required this.query, this.emptyTitle = 'Sin resultados', this.emptyMessage});
+  const PagedMovieGrid({
+    super.key,
+    required this.query,
+    this.emptyTitle = 'Sin resultados',
+    this.emptyMessage,
+    this.onMovieTap,
+    this.header,
+  });
 
   final MovieQuery query;
   final String emptyTitle;
   final String? emptyMessage;
+
+  /// Qué hacer al tocar un póster. Por defecto abre el detalle.
+  final void Function(Movie movie)? onMovieTap;
+
+  /// Contenido opcional arriba de la grilla (se desplaza con ella).
+  final Widget? header;
 
   /// Distancia al final (px) a la que se pide la siguiente página.
   static const _loadMoreThreshold = 600.0;
@@ -38,6 +52,7 @@ class PagedMovieGrid extends ConsumerWidget {
           },
           child: CustomScrollView(
             slivers: [
+              if (header != null) SliverToBoxAdapter(child: header),
               SliverPadding(
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
                 sliver: SliverGrid.builder(
@@ -48,7 +63,13 @@ class PagedMovieGrid extends ConsumerWidget {
                     mainAxisSpacing: 16,
                   ),
                   itemCount: data.movies.length,
-                  itemBuilder: (_, i) => MoviePosterCard(movie: data.movies[i]),
+                  itemBuilder: (_, i) {
+                    final movie = data.movies[i];
+                    return MoviePosterCard(
+                      movie: movie,
+                      onTap: onMovieTap == null ? null : () => onMovieTap!(movie),
+                    );
+                  },
                 ),
               ),
               SliverToBoxAdapter(

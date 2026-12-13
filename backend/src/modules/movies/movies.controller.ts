@@ -30,3 +30,7 @@ export const discover: RequestHandler = async (req, res) => {
 export const detail: RequestHandler = async (req, res) => {
   res.json(await movies.getMovieDetail(parsePositiveInt(req.params.id, "id")));
 };
+
+export const reviews: RequestHandler = async (req, res) => {
+  res.json(await movies.getMovieReviews(parsePositiveInt(req.params.id, "id"), parsePage(req.query.page)));
+};

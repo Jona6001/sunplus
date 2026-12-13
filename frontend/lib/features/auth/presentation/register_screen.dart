@@ -7,7 +7,10 @@ import 'package:sunplus/features/auth/presentation/validators.dart';
 import 'package:sunplus/features/auth/presentation/widgets/auth_layout.dart';
 
 class RegisterScreen extends ConsumerStatefulWidget {
-  const RegisterScreen({super.key});
+  const RegisterScreen({super.key, this.openedFromLogin = false});
+
+  /// Si se abrió desde el login, "Inicia sesión" regresa a él.
+  final bool openedFromLogin;
 
   @override
   ConsumerState<RegisterScreen> createState() => _RegisterScreenState();
@@ -56,7 +59,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   Widget build(BuildContext context) {
     return AuthLayout(
       title: 'Crea tu cuenta',
-      subtitle: 'Guarda tu historial y continúa viendo desde cualquier lugar',
+      subtitle: 'Guarda tu historial, escribe reseñas y compra boletos',
       children: [
         Form(
           key: _formKey,
@@ -116,7 +119,10 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             const Text('¿Ya tienes cuenta?'),
-            TextButton(onPressed: () => context.pushReplacement('/login'), child: const Text('Inicia sesión')),
+            TextButton(
+              onPressed: () => widget.openedFromLogin ? context.pop() : context.pushReplacement('/login'),
+              child: const Text('Inicia sesión'),
+            ),
           ],
         ),
       ],

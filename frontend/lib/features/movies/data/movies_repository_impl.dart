@@ -3,6 +3,7 @@ import 'package:sunplus/features/movies/domain/entities/movie.dart';
 import 'package:sunplus/features/movies/domain/entities/movie_detail.dart';
 import 'package:sunplus/features/movies/domain/movie_query.dart';
 import 'package:sunplus/features/movies/domain/movies_repository.dart';
+import 'package:sunplus/features/reviews/domain/review.dart';
 
 /// Implementación que consume el backend de SunPlus (proxy de TMDB).
 class HttpMoviesRepository implements MoviesRepository {
@@ -31,4 +32,8 @@ class HttpMoviesRepository implements MoviesRepository {
   @override
   Future<List<Movie>> getStreamableMovies() async =>
       parseJsonList((await _api.getJson('streams'))['results'], Movie.fromJson);
+
+  @override
+  Future<ReviewPage> getReviews(int movieId, {int page = 1}) async =>
+      ReviewPage.fromJson(await _api.getJson('movies/$movieId/reviews', query: {'page': page}), movieId: movieId);
 }

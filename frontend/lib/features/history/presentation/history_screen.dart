@@ -5,6 +5,7 @@ import 'package:sunplus/core/theme/app_theme.dart';
 import 'package:sunplus/core/utils/formatters.dart';
 import 'package:sunplus/core/widgets/app_network_image.dart';
 import 'package:sunplus/core/widgets/state_views.dart';
+import 'package:sunplus/features/auth/presentation/auth_providers.dart';
 import 'package:sunplus/features/history/domain/history_entry.dart';
 import 'package:sunplus/features/history/presentation/history_controller.dart';
 
@@ -100,7 +101,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                   onSelectionChanged: (s) => setState(() => _filter = s.first),
                 ),
               ),
-              const _LocalStorageNotice(),
+              if (ref.watch(currentUserIdProvider) == null) const _LocalStorageNotice(),
               Expanded(
                 child: visible.isEmpty
                     ? EmptyView(icon: Icons.filter_alt_off_outlined, title: 'Nada en "${_filter.label}"')
@@ -133,7 +134,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
   }
 }
 
-/// Aviso temporal mientras el historial vive solo en el dispositivo.
+/// Aviso para invitados: su historial vive solo en el dispositivo.
 class _LocalStorageNotice extends StatelessWidget {
   const _LocalStorageNotice();
 

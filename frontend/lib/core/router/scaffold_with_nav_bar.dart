@@ -23,6 +23,11 @@ class ScaffoldWithNavBar extends StatelessWidget {
             label: 'Inicio',
           ),
           NavigationDestination(
+            icon: Icon(Icons.theaters_outlined),
+            selectedIcon: Icon(Icons.theaters_rounded),
+            label: 'Cartelera',
+          ),
+          NavigationDestination(
             icon: Icon(Icons.search_outlined),
             selectedIcon: Icon(Icons.search_rounded),
             label: 'Buscar',

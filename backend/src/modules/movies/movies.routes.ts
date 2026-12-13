@@ -16,4 +16,5 @@ for (const kind of Object.keys(MOVIE_LISTS) as MovieListKind[]) {
   moviesRouter.get(`/${kind}`, cacheControl(CACHE.long), controller.list(kind));
 }
 
+moviesRouter.get("/:id/reviews", cacheControl(CACHE.long), controller.reviews);
 moviesRouter.get("/:id", cacheControl(CACHE.long), controller.detail);

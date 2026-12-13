@@ -6,11 +6,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sunplus/app.dart';
 import 'package:sunplus/core/network/api_exception.dart';
 import 'package:sunplus/core/storage/shared_prefs_provider.dart';
+import 'package:sunplus/core/supabase/supabase_setup.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   await initializeDateFormatting('es');
+  await SupabaseSetup.initialize();
   final prefs = await SharedPreferences.getInstance();
 
   runApp(

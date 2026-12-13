@@ -6,9 +6,12 @@ import 'package:sunplus/features/movies/domain/entities/movie.dart';
 
 /// Póster 2:3 con calificación y título. Al tocarlo abre el detalle.
 class MoviePosterCard extends StatelessWidget {
-  const MoviePosterCard({super.key, required this.movie, this.width});
+  const MoviePosterCard({super.key, required this.movie, this.width, this.onTap});
 
   final Movie movie;
+
+  /// Por defecto abre el detalle de la película.
+  final VoidCallback? onTap;
 
   /// null = ocupa el ancho disponible (grillas).
   final double? width;
@@ -20,7 +23,7 @@ class MoviePosterCard extends StatelessWidget {
       width: width,
       child: InkWell(
         borderRadius: radius,
-        onTap: () => context.push('/movie/${movie.id}'),
+        onTap: onTap ?? () => context.push('/movie/${movie.id}'),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

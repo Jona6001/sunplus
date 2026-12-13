@@ -30,8 +30,8 @@ Se compilan **dentro** de la app (`--dart-define-from-file=.env`), así que solo
 | Variable | Valor |
 |---|---|
 | `API_BASE_URL` | `http://localhost:3000/api` en local (en el emulador de Android se traduce a `10.0.2.2`) |
-| `SUPABASE_URL` | `https://<ref>.supabase.co` (pendiente) |
-| `SUPABASE_ANON_KEY` | llave publicable `sb_publishable_…` (pendiente) |
+| `SUPABASE_URL` | `https://<ref>.supabase.co` |
+| `SUPABASE_ANON_KEY` | llave publicable `sb_publishable_…` |
 
 En Vercel no hay `.env`: las mismas claves van en **Settings → Environment Variables**.
 

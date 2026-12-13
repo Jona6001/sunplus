@@ -24,7 +24,7 @@ npm start          # producción: node dist/server.js
 | `TMDB_API_KEY` | alternativa v3, solo si no hay token |
 | `TMDB_LANGUAGE` / `TMDB_REGION` | `es-MX` / `MX` |
 | `CORS_ORIGINS` | `*` o dominios separados por comas |
-| `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` | pendiente (llave secreta `sb_secret_…`) |
+| `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` | opcional, hoy no se usa (la app habla con Supabase directo, protegida por RLS) |
 
 Sin token de TMDB el servidor arranca igual: `/api/health` y `/api/streams` funcionan y los endpoints de películas responden **503** con un mensaje claro.
 
@@ -38,6 +38,7 @@ Sin token de TMDB el servidor arranca igual: `/api/health` y `/api/streams` func
 | `/api/movies/search?query=&page=` | Búsqueda |
 | `/api/movies/discover?genre=&page=` | Por género |
 | `/api/movies/:id` | Detalle + reparto + tráiler + similares + `stream` |
+| `/api/movies/:id/reviews?page=` | Reseñas públicas de TMDB (en es-MX o, si no hay, en inglés) |
 | `/api/genres` | Géneros |
 | `/api/streams` · `/api/streams/:movieId` | Películas que se pueden ver completas |
 

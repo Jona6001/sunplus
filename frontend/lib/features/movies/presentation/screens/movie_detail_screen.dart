@@ -7,11 +7,13 @@ import 'package:sunplus/core/widgets/app_network_image.dart';
 import 'package:sunplus/core/widgets/movie_section.dart';
 import 'package:sunplus/core/widgets/rating_badge.dart';
 import 'package:sunplus/core/widgets/state_views.dart';
+import 'package:sunplus/features/cinema/presentation/cinema_providers.dart';
 import 'package:sunplus/features/history/domain/history_entry.dart';
 import 'package:sunplus/features/history/presentation/history_controller.dart';
 import 'package:sunplus/features/movies/domain/entities/movie_detail.dart';
 import 'package:sunplus/features/movies/presentation/providers/movies_providers.dart';
 import 'package:sunplus/features/movies/presentation/widgets/cast_list.dart';
+import 'package:sunplus/features/reviews/presentation/reviews_section.dart';
 
 class MovieDetailScreen extends ConsumerWidget {
   const MovieDetailScreen({super.key, required this.movieId});
@@ -140,6 +142,7 @@ class _DetailBody extends StatelessWidget {
           const SliverToBoxAdapter(child: SectionHeader(title: 'Reparto')),
           SliverToBoxAdapter(child: CastList(cast: detail.cast)),
         ],
+        SliverToBoxAdapter(child: ReviewsSection(movie: movie)),
         if (detail.similar.isNotEmpty)
           SliverToBoxAdapter(child: MovieSection(title: 'Similares', movies: AsyncData(detail.similar))),
         const SliverToBoxAdapter(child: SizedBox(height: 32)),
@@ -148,7 +151,7 @@ class _DetailBody extends StatelessWidget {
   }
 }
 
-/// Botones "Reproducir / Continuar" y "Ver tráiler".
+/// Botones "Comprar boletos", "Reproducir / Continuar" y "Ver tráiler".
 class _PlayActions extends ConsumerWidget {
   const _PlayActions({required this.detail});
 
@@ -166,16 +169,25 @@ class _PlayActions extends ConsumerWidget {
     final entry = history.where((e) => e.movieId == id && e.kind == WatchKind.movie).firstOrNull;
     final canResume = entry?.canResume ?? false;
 
-    if (stream == null && trailer == null) {
-      return Text(
-        'No hay tráiler disponible para esta película.',
-        style: text.bodyMedium?.copyWith(color: AppColors.textMuted),
-      );
-    }
+    final inTheaters = ref.watch(inTheatersProvider(detail.movie));
+    final noTrailer = Text(
+      'No hay tráiler disponible para esta película.',
+      style: text.bodyMedium?.copyWith(color: AppColors.textMuted),
+    );
+
+    if (stream == null && trailer == null && !inTheaters) return noTrailer;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (inTheaters) ...[
+          FilledButton.icon(
+            onPressed: () => context.push('/movie/$id/showtimes'),
+            icon: const Icon(Icons.confirmation_number_rounded),
+            label: const Text('Comprar boletos'),
+          ),
+          const SizedBox(height: 10),
+        ],
         if (stream != null) ...[
           FilledButton.icon(
             onPressed: () => context.push('/movie/$id/watch'),
@@ -199,7 +211,9 @@ class _PlayActions extends ConsumerWidget {
             onPressed: () => context.push('/movie/$id/trailer'),
             icon: const Icon(Icons.smart_display_outlined),
             label: const Text('Ver tráiler'),
-          ),
+          )
+        else if (stream == null)
+          noTrailer,
       ],
     );
   }
