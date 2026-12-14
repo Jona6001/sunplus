@@ -3,9 +3,11 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sunplus/core/theme/app_theme.dart';
 import 'package:sunplus/core/utils/formatters.dart';
+import 'package:sunplus/core/widgets/icon_avatar.dart';
 import 'package:sunplus/features/cinema/domain/snack.dart';
 import 'package:sunplus/features/cinema/presentation/cinema_providers.dart';
 import 'package:sunplus/features/cinema/presentation/widgets/cinema_widgets.dart';
+import 'package:sunplus/features/cinema/presentation/widgets/snack_icons.dart';
 
 enum SnackShopMode {
   /// Desde la Cartelera: pedido de dulcería (con o sin boletos).
@@ -87,7 +89,7 @@ class _SnackTile extends ConsumerWidget {
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       child: Row(
         children: [
-          EmojiAvatar(emoji: snack.emoji),
+          IconAvatar(icon: snackIcon(snack.id)),
           const SizedBox(width: 16),
           Expanded(
             child: Column(

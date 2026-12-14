@@ -8,6 +8,8 @@ import 'package:sunplus/features/cinema/domain/cinema_repository.dart';
 import 'package:sunplus/features/cinema/domain/order.dart';
 import 'package:sunplus/features/cinema/domain/seat_map.dart';
 import 'package:sunplus/features/cinema/domain/showtime.dart';
+import 'package:sunplus/features/cinema/domain/snack.dart';
+import 'package:sunplus/features/cinema/presentation/widgets/snack_icons.dart';
 import 'package:sunplus/features/movies/domain/entities/movie.dart';
 
 const movie = Movie(id: 550, title: 'El club de la pelea', posterUrl: 'https://image.tmdb.org/t/p/w500/p.jpg');
@@ -152,7 +154,7 @@ void main() {
       expect(params['p_seats'], ['C3']);
       expect(params['p_total'], 85 + 65 + 12);
       expect(params['p_snacks'], [
-        {'id': 'soda-l', 'name': 'Refresco grande', 'emoji': '🥤', 'quantity': 1, 'unitPrice': 65},
+        {'id': 'soda-l', 'name': 'Refresco grande', 'quantity': 1, 'unitPrice': 65},
       ]);
 
       final snacksOnly = SupabaseCinemaRepository.orderParams(const Cart().withSnackQuantity('water', 1));
@@ -175,6 +177,7 @@ void main() {
       'seats': ['F10', 'F9'],
       'ticket_unit_price': 85,
       'snacks': [
+        // Las órdenes anteriores guardaban un emoji: se ignora.
         {'id': 'water', 'name': 'Agua natural', 'emoji': '💧', 'quantity': 2, 'unitPrice': 35},
       ],
       'service_fee': 24,
@@ -205,5 +208,12 @@ void main() {
     expect(formatDayLabel(DateTime(2026, 12, 13, 20), now: now), 'Hoy');
     expect(formatDayLabel(DateTime(2026, 12, 14), now: now), 'Mañana');
     expect(formatDayLabel(DateTime(2026, 12, 19), now: now), contains('19'));
+  });
+
+  test('cada producto del menú tiene su propio ícono asignado', () {
+    for (final snack in SnackCatalog.items) {
+      expect(snackIcons.containsKey(snack.id), isTrue, reason: snack.id);
+    }
+    expect(snackIcon('producto-retirado'), snackShopIcon);
   });
 }

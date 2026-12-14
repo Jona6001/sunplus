@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sunplus/core/theme/app_theme.dart';
+import 'package:sunplus/core/widgets/icon_avatar.dart';
 import 'package:sunplus/features/cinema/presentation/cinema_providers.dart';
 import 'package:sunplus/features/history/presentation/history_controller.dart';
 import 'package:sunplus/features/profile/domain/viewer_score.dart';
@@ -11,6 +13,15 @@ final viewerScoreProvider = Provider<ViewerScore>((ref) {
   final orders = ref.watch(myOrdersProvider).value ?? const [];
   return ViewerScore.from(history: history, orders: orders);
 });
+
+/// Ícono de cada nivel del score.
+IconData levelIcon(ScoreLevel level) => switch (level) {
+  ScoreLevel.spectator => LucideIcons.clapperboard,
+  ScoreLevel.fan => LucideIcons.popcorn,
+  ScoreLevel.cinephile => LucideIcons.film,
+  ScoreLevel.critic => LucideIcons.star,
+  ScoreLevel.legend => LucideIcons.trophy,
+};
 
 /// Tarjeta del Perfil con el score, el nivel y las estadísticas.
 class ScoreCard extends ConsumerWidget {
@@ -33,7 +44,7 @@ class ScoreCard extends ConsumerWidget {
             const _Rule('Función de cine comprada', '+${ViewerScore.pointsPerShow}'),
             const Divider(height: 24),
             for (final level in ViewerScore.levels)
-              _Rule('${level.emoji}  ${level.name}', '${level.minPoints} pts'),
+              _Rule(level.label, '${level.minPoints} pts', icon: levelIcon(level)),
           ],
         ),
         actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('Entendido'))],
@@ -63,13 +74,7 @@ class ScoreCard extends ConsumerWidget {
         children: [
           Row(
             children: [
-              Container(
-                width: 56,
-                height: 56,
-                alignment: Alignment.center,
-                decoration: const BoxDecoration(color: Color(0x33FFB020), shape: BoxShape.circle),
-                child: Text(score.level.emoji, style: const TextStyle(fontSize: 28)),
-              ),
+              IconAvatar(icon: levelIcon(score.level), size: 56),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(
@@ -87,7 +92,7 @@ class ScoreCard extends ConsumerWidget {
                         ],
                       ),
                     ),
-                    Text(score.level.name, style: text.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                    Text(score.level.label, style: text.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
                   ],
                 ),
               ),
@@ -109,7 +114,7 @@ class ScoreCard extends ConsumerWidget {
           Text(
             next == null
                 ? '¡Llegaste al nivel máximo!'
-                : 'Te faltan ${score.pointsToNextLevel} pts para ${next.emoji} ${next.name}',
+                : 'Te faltan ${score.pointsToNextLevel} pts para ${next.label}',
             style: muted,
           ),
           const SizedBox(height: 14),
@@ -152,10 +157,11 @@ class _Stat extends StatelessWidget {
 }
 
 class _Rule extends StatelessWidget {
-  const _Rule(this.label, this.points);
+  const _Rule(this.label, this.points, {this.icon});
 
   final String label;
   final String points;
+  final IconData? icon;
 
   @override
   Widget build(BuildContext context) {
@@ -163,6 +169,10 @@ class _Rule extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 3),
       child: Row(
         children: [
+          if (icon != null) ...[
+            Icon(icon, size: 18, color: AppColors.accent),
+            const SizedBox(width: 10),
+          ],
           Expanded(child: Text(label)),
           Text(points, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.accent)),
         ],

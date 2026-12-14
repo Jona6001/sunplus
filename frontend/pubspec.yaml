@@ -47,6 +47,7 @@ dependencies:
   wakelock_plus: ^1.8.2
   supabase_flutter: ^2.18.5
   qr_flutter: ^4.1.0
+  lucide_icons_flutter: ^4.0.5
 
 dev_dependencies:
   flutter_test:

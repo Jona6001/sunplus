@@ -42,12 +42,24 @@ core/        config (Env), red (Dio), router (go_router), tema, widgets comparti
 features/
 ├── movies/   inicio, búsqueda, detalle, "ver todo"
 ├── player/   tráiler (YouTube) y película completa (video_player)
-├── history/  historial y "Continuar viendo" (hoy local; luego Supabase)
-├── auth/     login y registro (pantallas listas; falta conectar Supabase)
-└── profile/  perfil y atribuciones
+├── cinema/   cartelera, funciones, asientos, dulcería, compra y boletos con QR
+├── reviews/  reseñas de SunPlus (Supabase) y de TMDB
+├── history/  historial y "Continuar viendo" (Supabase con sesión; local como invitado)
+├── auth/     login y registro con Supabase
+└── profile/  perfil, score del espectador y atribuciones
 ```
 
 Cada feature tiene `domain/` (entidades e interfaces), `data/` (implementaciones) y `presentation/` (pantallas y providers de Riverpod).
+
+## Ícono de la app
+
+El ícono (sol con un "+") se dibuja en [`branding/design.mjs`](branding/design.mjs); [`branding/icon.svg`](branding/icon.svg) es la vista previa. Para cambiarlo, edita `design.mjs` y regenera los PNG de Android (adaptable + monocromo), web e iOS:
+
+```bash
+cd branding
+npm install
+npm run icons
+```
 
 ## Deploy en Vercel
 

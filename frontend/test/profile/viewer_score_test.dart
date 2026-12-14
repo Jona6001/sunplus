@@ -20,8 +20,9 @@ void main() {
   test('sin actividad: 0 puntos, nivel Espectador', () {
     final score = ViewerScore.from(history: const []);
     expect(score.points, 0);
-    expect(score.level.name, 'Espectador');
-    expect(score.nextLevel?.name, 'Aficionado');
+    expect(score.level, ScoreLevel.spectator);
+    expect(score.level.label, 'Espectador');
+    expect(score.nextLevel, ScoreLevel.fan);
     expect(score.pointsToNextLevel, 100);
     expect(score.progressToNextLevel, 0);
   });
@@ -46,13 +47,13 @@ void main() {
     expect(score.showsBooked, 1);
     expect(score.points, 15 + ViewerScore.finishedBonus + 2 * ViewerScore.pointsPerTrailer + ViewerScore.pointsPerShow);
     expect(score.points, 125);
-    expect(score.level.name, 'Aficionado');
+    expect(score.level, ScoreLevel.fan);
     expect(score.progressToNextLevel, closeTo(25 / 150, 1e-9));
   });
 
   test('nivel máximo', () {
     const score = ViewerScore(secondsWatched: 60 * 2000);
-    expect(score.level.name, 'Leyenda SunPlus');
+    expect(score.level, ScoreLevel.legend);
     expect(score.nextLevel, isNull);
     expect(score.progressToNextLevel, 1);
     expect(score.pointsToNextLevel, 0);

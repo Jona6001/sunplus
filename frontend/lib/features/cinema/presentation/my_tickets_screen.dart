@@ -4,10 +4,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:sunplus/core/theme/app_theme.dart';
 import 'package:sunplus/core/utils/formatters.dart';
 import 'package:sunplus/core/widgets/state_views.dart';
+import 'package:sunplus/core/widgets/icon_avatar.dart';
 import 'package:sunplus/features/auth/presentation/auth_providers.dart';
 import 'package:sunplus/features/cinema/domain/order.dart';
 import 'package:sunplus/features/cinema/presentation/cinema_providers.dart';
 import 'package:sunplus/features/cinema/presentation/widgets/cinema_widgets.dart';
+import 'package:sunplus/features/cinema/presentation/widgets/snack_icons.dart';
 
 /// Boletos y pedidos de dulcería del usuario.
 class MyTicketsScreen extends ConsumerWidget {
@@ -123,7 +125,7 @@ class _OrderTile extends StatelessWidget {
             if (order.hasTickets)
               PosterThumb(url: order.posterUrl, width: 48)
             else
-              const EmojiAvatar(emoji: '🍿', size: 48),
+              const IconAvatar(icon: snackShopIcon, size: 48),
             const SizedBox(width: 14),
             Expanded(
               child: Column(

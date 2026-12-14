@@ -1,0 +1,12 @@
+{
+  "name": "sunplus-branding",
+  "private": true,
+  "description": "Genera los íconos de la app a partir de design.mjs",
+  "type": "module",
+  "scripts": {
+    "icons": "node generate_icons.mjs"
+  },
+  "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2"
+  }
+}

@@ -48,7 +48,6 @@ class Cart {
         OrderSnack(
           id: snack.id,
           name: snack.name,
-          emoji: snack.emoji,
           quantity: quantityOf(snack.id),
           unitPrice: snack.price,
         ),

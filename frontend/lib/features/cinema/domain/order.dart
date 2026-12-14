@@ -7,7 +7,6 @@ class OrderSnack {
   const OrderSnack({
     required this.id,
     required this.name,
-    required this.emoji,
     required this.quantity,
     required this.unitPrice,
   });
@@ -15,14 +14,12 @@ class OrderSnack {
   factory OrderSnack.fromJson(Map<String, dynamic> json) => OrderSnack(
     id: json['id'] as String? ?? '',
     name: json['name'] as String? ?? '',
-    emoji: json['emoji'] as String? ?? '🍿',
     quantity: (json['quantity'] as num?)?.toInt() ?? 0,
     unitPrice: (json['unitPrice'] as num?)?.toInt() ?? 0,
   );
 
   final String id;
   final String name;
-  final String emoji;
   final int quantity;
   final int unitPrice;
 
@@ -31,7 +28,6 @@ class OrderSnack {
   Map<String, dynamic> toJson() => {
     'id': id,
     'name': name,
-    'emoji': emoji,
     'quantity': quantity,
     'unitPrice': unitPrice,
   };

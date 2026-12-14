@@ -106,25 +106,6 @@ class PosterThumb extends StatelessWidget {
   }
 }
 
-/// Emoji dentro de un círculo (productos de dulcería).
-class EmojiAvatar extends StatelessWidget {
-  const EmojiAvatar({super.key, required this.emoji, this.size = 52});
-
-  final String emoji;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: size,
-      height: size,
-      alignment: Alignment.center,
-      decoration: const BoxDecoration(color: AppColors.surfaceHigh, shape: BoxShape.circle),
-      child: Text(emoji, style: TextStyle(fontSize: size * 0.5)),
-    );
-  }
-}
-
 /// Recuadro informativo con ícono (avisos como "pago simulado").
 class InfoNote extends StatelessWidget {
   const InfoNote({super.key, required this.icon, required this.text});

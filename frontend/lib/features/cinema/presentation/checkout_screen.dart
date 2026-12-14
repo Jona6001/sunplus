@@ -9,6 +9,7 @@ import 'package:sunplus/features/cinema/domain/cart.dart';
 import 'package:sunplus/features/cinema/domain/cinema_repository.dart';
 import 'package:sunplus/features/cinema/presentation/cinema_providers.dart';
 import 'package:sunplus/features/cinema/presentation/widgets/cinema_widgets.dart';
+import 'package:sunplus/features/cinema/presentation/widgets/snack_icons.dart';
 
 /// Resumen y confirmación de la compra (pago simulado).
 class CheckoutScreen extends ConsumerStatefulWidget {
@@ -263,7 +264,7 @@ class _SnacksSection extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(vertical: 4),
                     child: Row(
                       children: [
-                        Text(line.emoji, style: const TextStyle(fontSize: 20)),
+                        Icon(snackIcon(line.id), size: 20, color: AppColors.accent),
                         const SizedBox(width: 10),
                         Expanded(child: Text('${line.quantity} × ${line.name}')),
                         Text(formatMoney(line.subtotal)),

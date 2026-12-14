@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+  <linearGradient id="sunGrad" gradientUnits="userSpaceOnUse" x1="-240" y1="-260" x2="240" y2="260">
+    <stop offset="0" stop-color="#FFE08A"/>
+    <stop offset="0.45" stop-color="#FFB020"/>
+    <stop offset="1" stop-color="#FF7A1A"/>
+  </linearGradient>
+  <radialGradient id="rayGrad" cx="0" cy="0" r="440" gradientUnits="userSpaceOnUse">
+    <stop offset="0.55" stop-color="#FFC640"/>
+    <stop offset="1" stop-color="#FF7A1A"/>
+  </radialGradient>
+  <radialGradient id="sheen" cx="-70" cy="-100" r="250" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.42"/>
+    <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="plusGrad" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#FFFFFF"/>
+    <stop offset="1" stop-color="#FFEBC2"/>
+  </linearGradient>
+  <radialGradient id="bgGlow" cx="512" cy="512" r="620" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#3B2414"/>
+    <stop offset="0.5" stop-color="#18121A"/>
+    <stop offset="1" stop-color="#0D0D12"/>
+  </radialGradient>
+  <filter id="blur" x="-50%" y="-50%" width="200%" height="200%">
+    <feGaussianBlur stdDeviation="50"/>
+  </filter>
+  <filter id="plusShadow" x="-50%" y="-50%" width="200%" height="200%">
+    <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#8A3200" flood-opacity="0.5"/>
+  </filter>
+  <mask id="plusCut" maskUnits="userSpaceOnUse" x="-512" y="-512" width="1024" height="1024">
+    <rect x="-512" y="-512" width="1024" height="1024" fill="#fff"/>
+    <g ><rect x="-32" y="-132" width="64" height="264" rx="32" fill="#000"/><rect x="-132" y="-32" width="264" height="64" rx="32" fill="#000"/></g>
+  </mask></defs>
+  <rect width="1024" height="1024" fill="url(#bgGlow)"/>
+  <g transform="translate(512 512) scale(1)"><circle r="270" fill="#FF7A1A" opacity="0.55" filter="url(#blur)"/><path d="M 46 -268 L 20 -412 A 20 20 0 0 0 -20 -412 L -46 -268 A 46 46 0 0 0 46 -268 Z" transform="rotate(0)" fill="url(#rayGrad)"/><path d="M 35 -276 L 15 -365 A 15 15 0 0 0 -15 -365 L -35 -276 A 35 35 0 0 0 35 -276 Z" transform="rotate(30)" fill="url(#rayGrad)"/><path d="M 35 -276 L 15 -365 A 15 15 0 0 0 -15 -365 L -35 -276 A 35 35 0 0 0 35 -276 Z" transform="rotate(60)" fill="url(#rayGrad)"/><path d="M 46 -268 L 20 -412 A 20 20 0 0 0 -20 -412 L -46 -268 A 46 46 0 0 0 46 -268 Z" transform="rotate(90)" fill="url(#rayGrad)"/><path d="M 35 -276 L 15 -365 A 15 15 0 0 0 -15 -365 L -35 -276 A 35 35 0 0 0 35 -276 Z" transform="rotate(120)" fill="url(#rayGrad)"/><path d="M 35 -276 L 15 -365 A 15 15 0 0 0 -15 -365 L -35 -276 A 35 35 0 0 0 35 -276 Z" transform="rotate(150)" fill="url(#rayGrad)"/><path d="M 46 -268 L 20 -412 A 20 20 0 0 0 -20 -412 L -46 -268 A 46 46 0 0 0 46 -268 Z" transform="rotate(180)" fill="url(#rayGrad)"/><path d="M 35 -276 L 15 -365 A 15 15 0 0 0 -15 -365 L -35 -276 A 35 35 0 0 0 35 -276 Z" transform="rotate(210)" fill="url(#rayGrad)"/><path d="M 35 -276 L 15 -365 A 15 15 0 0 0 -15 -365 L -35 -276 A 35 35 0 0 0 35 -276 Z" transform="rotate(240)" fill="url(#rayGrad)"/><path d="M 46 -268 L 20 -412 A 20 20 0 0 0 -20 -412 L -46 -268 A 46 46 0 0 0 46 -268 Z" transform="rotate(270)" fill="url(#rayGrad)"/><path d="M 35 -276 L 15 -365 A 15 15 0 0 0 -15 -365 L -35 -276 A 35 35 0 0 0 35 -276 Z" transform="rotate(300)" fill="url(#rayGrad)"/><path d="M 35 -276 L 15 -365 A 15 15 0 0 0 -15 -365 L -35 -276 A 35 35 0 0 0 35 -276 Z" transform="rotate(330)" fill="url(#rayGrad)"/><circle r="230" fill="url(#sunGrad)"/><circle r="230" fill="url(#sheen)"/><g filter="url(#plusShadow)"><rect x="-32" y="-132" width="64" height="264" rx="32" fill="url(#plusGrad)"/><rect x="-132" y="-32" width="264" height="64" rx="32" fill="url(#plusGrad)"/></g></g>
+</svg>

@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sunplus/app.dart';
@@ -9,6 +10,8 @@ import 'package:sunplus/core/storage/shared_prefs_provider.dart';
 import 'package:sunplus/core/supabase/supabase_setup.dart';
 
 Future<void> main() async {
+  // Las builds de release solo incluyen los íconos de Lucide que se usan.
+  LucideIcons.forceCompileTimeTreeShaking();
   WidgetsFlutterBinding.ensureInitialized();
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   await initializeDateFormatting('es');

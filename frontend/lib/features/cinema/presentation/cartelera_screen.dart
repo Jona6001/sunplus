@@ -1,10 +1,12 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sunplus/core/theme/app_theme.dart';
+import 'package:sunplus/core/widgets/icon_avatar.dart';
 import 'package:sunplus/features/cinema/domain/showtime.dart';
 import 'package:sunplus/features/cinema/presentation/widgets/cinema_widgets.dart';
 import 'package:sunplus/features/movies/domain/movie_query.dart';
 import 'package:sunplus/features/movies/presentation/widgets/paged_movie_grid.dart';
+import 'package:sunplus/features/cinema/presentation/widgets/snack_icons.dart';
 
 /// Pestaña "Cartelera": películas en cines; al tocar una se ven sus funciones.
 class CarteleraScreen extends StatelessWidget {
@@ -71,7 +73,7 @@ class _CinemaHeader extends StatelessWidget {
                   padding: const EdgeInsets.all(14),
                   child: Row(
                     children: [
-                      const EmojiAvatar(emoji: '🍿', size: 48),
+                      const IconAvatar(icon: snackShopIcon, size: 48),
                       const SizedBox(width: 14),
                       Expanded(
                         child: Column(

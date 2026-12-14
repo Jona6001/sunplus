@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Mismo fondo que AppColors.background: el arranque no destella en blanco. -->
+    <color name="sunplus_background">#0D0D12</color>
+</resources>

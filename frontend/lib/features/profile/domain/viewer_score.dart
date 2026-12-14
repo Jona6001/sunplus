@@ -2,13 +2,19 @@ import 'package:flutter/foundation.dart';
 import 'package:sunplus/features/cinema/domain/order.dart';
 import 'package:sunplus/features/history/domain/history_entry.dart';
 
-@immutable
-class ScoreLevel {
-  const ScoreLevel(this.name, this.minPoints, this.emoji);
+/// Niveles del score, de menor a mayor. Su ícono lo decide la capa de
+/// presentación (`levelIcon`).
+enum ScoreLevel {
+  spectator('Espectador', 0),
+  fan('Aficionado', 100),
+  cinephile('Cinéfilo', 250),
+  critic('Crítico', 500),
+  legend('Leyenda SunPlus', 1000);
 
-  final String name;
+  const ScoreLevel(this.label, this.minPoints);
+
+  final String label;
   final int minPoints;
-  final String emoji;
 }
 
 /// Puntaje según cuánto contenido ha visto el usuario: minutos de película,
@@ -49,13 +55,7 @@ class ViewerScore {
   static const pointsPerTrailer = 10;
   static const pointsPerShow = 40;
 
-  static const levels = [
-    ScoreLevel('Espectador', 0, '🎬'),
-    ScoreLevel('Aficionado', 100, '🍿'),
-    ScoreLevel('Cinéfilo', 250, '🎞️'),
-    ScoreLevel('Crítico', 500, '⭐'),
-    ScoreLevel('Leyenda SunPlus', 1000, '🏆'),
-  ];
+  static const levels = ScoreLevel.values;
 
   final int secondsWatched;
   final int moviesFinished;

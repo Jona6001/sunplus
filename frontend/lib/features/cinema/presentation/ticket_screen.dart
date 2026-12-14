@@ -8,6 +8,7 @@ import 'package:sunplus/features/cinema/domain/order.dart';
 import 'package:sunplus/features/cinema/domain/showtime.dart';
 import 'package:sunplus/features/cinema/presentation/cinema_providers.dart';
 import 'package:sunplus/features/cinema/presentation/widgets/cinema_widgets.dart';
+import 'package:sunplus/features/cinema/presentation/widgets/snack_icons.dart';
 
 /// Boleto digital con código QR (o comprobante de un pedido de dulcería).
 class TicketScreen extends ConsumerWidget {
@@ -167,7 +168,7 @@ class _TicketCard extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: 3),
                 child: Row(
                   children: [
-                    Text(snack.emoji, style: const TextStyle(fontSize: 18)),
+                    Icon(snackIcon(snack.id), size: 18, color: AppColors.accent),
                     const SizedBox(width: 8),
                     Expanded(child: Text('${snack.quantity} × ${snack.name}')),
                     Text(formatMoney(snack.subtotal)),
